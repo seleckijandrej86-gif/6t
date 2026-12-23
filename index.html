@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Калькулятор стоимости услуги</title>
+<style>
+* {
+box-sizing: border-box;
+}
+
+body {
+margin: 0;
+padding: 30px 15px;
+font-family: Arial, sans-serif;
+background: #f1f5f9;
+color: #1e293b;
+}
+
+.container {
+max-width: 700px;
+margin: auto;
+}
+
+h1 {
+text-align: center;
+color: #2563eb;
+}
+
+.subtitle {
+text-align: center;
+color: #64748b;
+margin-bottom: 25px;
+}
+
+.calculator {
+background: white;
+padding: 25px;
+border-radius: 16px;
+box-shadow: 0 5px 25px #00000010;
+}
+
+.field {
+margin-bottom: 25px;
+}
+
+.field-title {
+display: block;
+font-weight: bold;
+margin-bottom: 12px;
+}
+
+input[type="number"],
+select {
+width: 100%;
+padding: 12px;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+font-size: 16px;
+}
+
+.types {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 10px;
+}
+
+.type-card {
+display: block;
+padding: 15px 10px;
+border: 1px solid #cbd5e1;
+border-radius: 10px;
+cursor: pointer;
+text-align: center;
+}
+
+.type-card:has(input:checked) {
+border: 2px solid #2563eb;
+background: #eff6ff;
+}
+
+.type-card input {
+margin-bottom: 10px;
+}
+
+.type-card span {
+display: block;
+font-weight: bold;
+margin-bottom: 7px;
+}
+
+.type-card small {
+color: #64748b;
+}
+
+.extra {
+padding: 15px;
+margin-bottom: 20px;
+border-radius: 10px;
+background: #f8fafc;
+}
+
+.extra label {
+display: block;
+margin-bottom: 10px;
+font-weight: bold;
+}
+
+.checkbox-label {
+display: flex;
+gap: 10px;
+align-items: center;
+}
+
+.checkbox-label input {
+width: 18px;
+height: 18px;
+}
+
+.result {
+padding: 22px;
+border-radius: 12px;
+background: #1e3a8a;
+color: white;
+}
+
+.result-title {
+margin-bottom: 8px;
+}
+
+.total {
+font-size: 34px;
+font-weight: bold;
+margin-bottom: 12px;
+}
+
+.result p {
+margin: 5px 0;
+}
+
+footer {
+text-align: center;
+margin-top: 20px;
+color: #64748b;
+font-size: 13px;
+}
+
+@media (max-width: 550px) {
+.types {
+grid-template-columns: 1fr;
+}
+
+.type-card {
+text-align: left;
+}
+
+.type-card input {
+margin-right: 8px;
+}
+
+.type-card span,
+.type-card small {
+display: inline;
+}
+
+.type-card small {
+margin-left: 8px;
+}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>Калькулятор стоимости</h1>
+<p class="subtitle">Рассчитайте стоимость печати фотографий</p>
+
+<div class="calculator">
+
+<div class="field">
+<label class="field-title" for="quantity">
+Количество фотографий:
+</label>
+<input
+type="number"
+id="quantity"
+min="1"
+max="10000"
+step="1"
+value="10"
+>
+</div>
+
+<div class="field">
+<span class="field-title">Выберите тип услуги:</span>
+
+<div class="types">
+<label class="type-card">
+<input
+type="radio"
+name="type"
+value="standard"
+checked
+>
+<span>Стандартная</span>
+<small>15 ₽/шт.</small>
+</label>
+
+<label class="type-card">
+<input
+type="radio"
+name="type"
+value="premium"
+>
+<span>Премиум</span>
+<small>25 ₽/шт.</small>
+</label>
+
+<label class="type-card">
+<input
+type="radio"
+name="type"
+value="retouch"
+>
+<span>С обработкой</span>
+<small>20 ₽/шт.</small>
+</label>
+</div>
+</div>
+
+<div class="extra" id="optionsBlock" hidden>
+<label for="option">Выберите тип бумаги:</label>
+<select id="option">
+<option value="0">Матовая — без доплаты</option>
+<option value="8">Глянцевая — +8 ₽/шт.</option>
+<option value="12">Премиальная — +12 ₽/шт.</option>
+</select>
+</div>
+
+<div class="extra" id="propertyBlock" hidden>
+<label class="checkbox-label" for="property">
+<input type="checkbox" id="property">
+Дополнительная ретушь (+10 ₽/шт.)
+</label>
+</div>
+
+<div class="result" aria-live="polite">
+<div class="result-title">Итоговая стоимость:</div>
+<div class="total" id="total">150 ₽</div>
+<p id="description">Стандартная печать</p>
+<p id="calculation">10 × 15 = 150 ₽</p>
+</div>
+
+</div>
+
+<footer>
+Учебный проект · HTML, CSS и JavaScript
+</footer>
+</div>
+
+<script>
+const quantityInput = document.getElementById("quantity");
+const types = document.querySelectorAll('input[name="type"]');
+const optionsBlock = document.getElementById("optionsBlock");
+const propertyBlock = document.getElementById("propertyBlock");
+const option = document.getElementById("option");
+const property = document.getElementById("property");
+
+const totalElement = document.getElementById("total");
+const descriptionElement = document.getElementById("description");
+const calculationElement = document.getElementById("calculation");
+
+const products = {
+standard: {
+name: "Стандартная печать",
+price: 15
+},
+premium: {
+name: "Премиум-печать",
+price: 25
+},
+retouch: {
+name: "Печать с обработкой",
+price: 20
+}
+};
+
+function updateCalculator() {
+const selected = document.querySelector(
+'input[name="type"]:checked'
+).value;
+
+const product = products[selected];
+
+// Показываем элементы в зависимости от типа услуги.
+optionsBlock.hidden = selected !== "premium";
+propertyBlock.hidden = selected !== "retouch";
+
+let quantity = Number(quantityInput.value);
+
+if (!Number.isFinite(quantity) || quantity < 1) {
+quantity = 1;
+}
+
+quantity = Math.min(10000, Math.floor(quantity));
+quantityInput.value = quantity;
+
+let extraPrice = 0;
+let extraName = "";
+
+if (selected === "premium") {
+extraPrice = Number(option.value);
+extraName = option.options[option.selectedIndex].text
+.split(" — ")[0];
+}
+
+if (selected === "retouch" && property.checked) {
+extraPrice = 10;
+extraName = "с ретушью";
+}
+
+const unitPrice = product.price + extraPrice;
+const total = quantity * unitPrice;
+
+totalElement.textContent =
+total.toLocaleString("ru-RU") + " ₽";
+
+descriptionElement.textContent =
+product.name +
+(extraName ? " · " + extraName : "") +
+" · " + quantity + " шт.";
+
+calculationElement.textContent =
+quantity + " × " + unitPrice + " = " +
+total.toLocaleString("ru-RU") + " ₽";
+}
+
+types.forEach(function (type) {
+type.addEventListener("change", updateCalculator);
+});
+
+quantityInput.addEventListener("input", updateCalculator);
+option.addEventListener("change", updateCalculator);
+property.addEventListener("change", updateCalculator);
+
+updateCalculator();
+</script>
+
+</body>
+</html>
